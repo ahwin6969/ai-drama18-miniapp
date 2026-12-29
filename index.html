@@ -1,0 +1,2764 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AI_DRAMA • Mini App</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0a0812;
+      --surface: #141022;
+      --surface-2: #1e1830;
+      --text: #f5f3fa;
+      --muted: #988fb5;
+      --pink: #ec4899;
+      --purple: #7c3aed;
+      --gold: #fbbf24;
+      --green: #34d399;
+      --red: #fb7185;
+      --border: rgba(255, 255, 255, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: "Kantumruy Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0 0 92px 0;
+      background:
+        radial-gradient(circle at 85% 0%, rgba(124, 58, 237, 0.14) 0%, transparent 42%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      z-index: 100;
+      background: rgba(20, 16, 34, 0.96);
+      border: 1px solid rgba(236, 72, 153, 0.45);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+      transition: transform 0.25s ease, opacity 0.25s ease;
+      opacity: 0;
+      pointer-events: none;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 15px;
+      background: rgba(10, 8, 18, 0.86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo-img {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .brand-name {
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .pill-vip {
+      background: rgba(251, 191, 36, 0.12);
+      border-color: rgba(251, 191, 36, 0.35);
+      color: var(--gold);
+    }
+
+    .money-svg {
+      display: inline-block;
+      vertical-align: middle;
+      flex-shrink: 0;
+    }
+
+    .container {
+      padding: 14px 15px;
+    }
+
+    /* Hero Slider */
+    .hero-slider {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .hero-slide {
+      display: none;
+      height: 310px;
+      padding: 20px;
+      position: relative;
+      flex-direction: column;
+      justify-content: flex-end;
+      background-size: cover;
+      background-position: center 15%;
+      background-repeat: no-repeat;
+      animation: fadeIn 0.35s ease;
+    }
+
+    .hero-slide.active { display: flex; }
+
+    @keyframes fadeIn {
+      from { opacity: 0.45; }
+      to { opacity: 1; }
+    }
+
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(10, 8, 18, 0.05) 0%,
+        rgba(10, 8, 18, 0.48) 46%,
+        rgba(10, 8, 18, 0.96) 80%,
+        rgba(10, 8, 18, 1) 100%
+      );
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+    }
+
+    .lang-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(8px);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .hero-title {
+      margin: 0 0 8px 0;
+      font-size: 21px;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .hero-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      margin-bottom: 13px;
+      color: #e4dff2;
+    }
+
+    .meta-tag {
+      background: rgba(255, 255, 255, 0.12);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-gradient {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+      background: linear-gradient(90deg, var(--pink), var(--purple));
+      cursor: pointer;
+    }
+
+    .btn-gradient:active { opacity: 0.88; }
+    .btn-gradient:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-secondary {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .free-note {
+      font-size: 11px;
+      color: var(--green);
+      font-weight: 600;
+    }
+
+    .slider-dots {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin: 12px 0 14px 0;
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .dot.active {
+      width: 22px;
+      background: var(--pink);
+    }
+
+    /* Continue Watching */
+    .continue-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 13px;
+      margin-bottom: 14px;
+      cursor: pointer;
+    }
+
+    .continue-info { flex: 1; min-width: 0; }
+    .continue-title {
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .continue-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .progress-bar {
+      height: 4px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      margin-top: 7px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--pink), var(--purple));
+      border-radius: 999px;
+    }
+
+    /* Search & Filter */
+    .search-box {
+      width: 100%;
+      padding: 11px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+      margin-bottom: 12px;
+    }
+
+    .search-box:focus { border-color: rgba(236, 72, 153, 0.45); }
+
+    .chips {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 16px;
+      scrollbar-width: none;
+    }
+    .chips::-webkit-scrollbar { display: none; }
+
+    .chip {
+      white-space: nowrap;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: rgba(124, 58, 237, 0.24);
+      border-color: rgba(236, 72, 153, 0.45);
+      color: #fff;
+    }
+
+    /* Grid */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .checkin-link {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--gold);
+      background: rgba(251, 191, 36, 0.1);
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .drama-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .thumb {
+      aspect-ratio: 2 / 3;
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 9px;
+      background-size: cover;
+      background-position: center 15%;
+      background-repeat: no-repeat;
+    }
+
+    .thumb-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(10,8,18,0.05) 55%, rgba(10,8,18,0.75) 100%);
+      pointer-events: none;
+    }
+
+    .fav-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      z-index: 3;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(10, 8, 18, 0.6);
+      backdrop-filter: blur(6px);
+      color: #fff;
+      font-size: 14px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .fav-btn.saved { color: var(--red); }
+
+    .thumb-play {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+      color: rgba(255, 255, 255, 0.72);
+      text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+    }
+
+    .thumb-badge {
+      position: relative;
+      z-index: 2;
+      background: rgba(10, 8, 18, 0.72);
+      backdrop-filter: blur(6px);
+      padding: 3px 7px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 600;
+    }
+
+    .drama-body {
+      padding: 9px 10px;
+    }
+
+    .drama-title {
+      font-size: 13px;
+      font-weight: 700;
+      margin: 0 0 3px 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .drama-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* Skeleton */
+    .skeleton-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .skeleton-thumb {
+      aspect-ratio: 2 / 3;
+      background: linear-gradient(90deg, #161126 25%, #241b3d 50%, #161126 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.2s infinite;
+    }
+
+    .skeleton-line {
+      height: 12px;
+      margin: 10px;
+      border-radius: 6px;
+      background: #241b3d;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* Empty State */
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--muted);
+      font-size: 13px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+    }
+
+    /* Panel */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    /* Wallet UI */
+    .wallet-heading { font-size: 22px; font-weight: 700; margin: 2px 0 14px; }
+    .wallet-balance-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: 22px;
+      padding: 20px;
+      background: linear-gradient(135deg, #2d144b 0%, #19132b 58%, #100d1d 100%);
+      border: 1px solid rgba(236, 72, 153, 0.28);
+      margin-bottom: 12px;
+    }
+    .wallet-balance-label { font-size: 12px; color: #c7bede; }
+    .wallet-balance-amount { font-size: 38px; font-weight: 700; line-height: 1.15; margin: 6px 0 10px; color: #fff; }
+    .wallet-balance-user { font-size: 13px; color: #b8aed1; }
+
+    .wallet-vip-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 15px 16px;
+      border-radius: 18px;
+      background: linear-gradient(90deg, rgba(64, 42, 18, 0.65), rgba(26, 20, 38, 0.96));
+      border: 1px solid rgba(251, 191, 36, 0.26);
+      margin-bottom: 18px;
+    }
+    .wallet-vip-title { font-size: 15px; font-weight: 700; color: #fde68a; }
+    .wallet-vip-sub { font-size: 11px; color: #d6cbb2; margin-top: 2px; }
+    .btn-vip-gold {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 16px;
+      background: linear-gradient(180deg, #fde047, #f59e0b);
+      color: #1d1200;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .wallet-section-title { font-size: 15px; font-weight: 700; margin: 0 0 10px; }
+
+    .promo-banner {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 14px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+    .promo-banner.active { border-color: rgba(236, 72, 153, 0.55); background: rgba(236, 72, 153, 0.08); }
+    .promo-badge-box {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+    .promo-title { font-size: 14px; font-weight: 700; }
+    .promo-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .packs-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .pack-card {
+      position: relative;
+      text-align: left;
+      padding: 14px;
+      border-radius: 18px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .pack-card.selected {
+      border-color: var(--pink);
+      background: radial-gradient(circle at 100% 0%, rgba(236, 72, 153, 0.2), var(--surface) 75%);
+    }
+    .pack-tag {
+      position: absolute;
+      top: 0;
+      right: 0;
+      background: linear-gradient(90deg, var(--pink), var(--purple));
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-bottom-left-radius: 12px;
+      border-top-right-radius: 16px;
+    }
+    .pack-price { font-size: 24px; font-weight: 700; }
+    .pack-get { font-size: 12px; color: #cfc7e6; margin-top: 4px; }
+    .pack-bonus {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: rgba(16, 185, 129, 0.16);
+      color: var(--green);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .pack-first { font-size: 11px; color: #f472b6; margin-top: 6px; font-weight: 600; }
+
+    .khqr-method {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(236, 72, 153, 0.08);
+      border: 1.5px solid rgba(236, 72, 153, 0.55);
+      margin-bottom: 14px;
+    }
+    .khqr-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: #dc2626;
+      color: #fff;
+      font-weight: 800;
+      font-size: 11px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .radio-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid var(--pink);
+      display: grid;
+      place-items: center;
+    }
+    .radio-dot::after {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--pink);
+    }
+    .btn-pay-big {
+      width: 100%;
+      border: none;
+      border-radius: 16px;
+      padding: 15px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      background: linear-gradient(90deg, #ec4899, #8b5cf6);
+      box-shadow: 0 10px 24px rgba(236, 72, 153, 0.25);
+      cursor: pointer;
+      margin-bottom: 20px;
+    }
+
+    /* Profile UI */
+    .profile-hero {
+      background: radial-gradient(circle at 50% 0%, rgba(124, 58, 237, 0.25), rgba(20, 16, 34, 0.96) 72%);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px 16px 18px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .avatar-ring {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      margin: 0 auto 12px;
+      padding: 3px;
+      background: linear-gradient(135deg, var(--pink), var(--purple), var(--gold));
+      display: grid;
+      place-items: center;
+    }
+
+    .avatar-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #f43f5e, #fb923c);
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+      font-weight: 700;
+      color: #fff;
+      overflow: hidden;
+    }
+
+    .avatar-inner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .profile-name {
+      font-size: 20px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .profile-handle {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .profile-id-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .vip-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: linear-gradient(90deg, rgba(124, 58, 237, 0.22), rgba(30, 24, 48, 0.96));
+      border: 1px solid rgba(251, 191, 36, 0.24);
+      margin-bottom: 12px;
+    }
+
+    .vip-badge-mini {
+      display: inline-block;
+      background: rgba(124, 58, 237, 0.35);
+      color: #e9d5ff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 4px;
+    }
+
+    .btn-vip-buy {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 16px;
+      background: linear-gradient(180deg, #fde047, #f59e0b);
+      color: #1f1300;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 14px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--red);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .menu-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .menu-row {
+      width: 100%;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      padding: 14px 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .menu-row:last-child { border-bottom: none; }
+
+    .menu-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .menu-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .menu-title { font-size: 14px; font-weight: 700; }
+    .menu-sub { font-size: 11px; color: var(--muted); margin-top: 1px; }
+
+    .lang-switch {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .lang-opt {
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .lang-opt.active {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+    }
+
+    .ledger-list {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .ledger-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      font-size: 12px;
+    }
+
+    .ledger-amount.pos { color: var(--green); font-weight: 700; }
+    .ledger-amount.neg { color: var(--red); font-weight: 700; }
+
+    .vip-perk {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      font-size: 12px;
+    }
+
+    /* VIP Plans Modal Styles */
+    .vip-plan-list { display: flex; flex-direction: column; gap: 10px; margin: 14px 0 16px; }
+    .vip-plan-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 13px 14px; border-radius: 16px; cursor: pointer;
+      background: rgba(255, 255, 255, 0.04); border: 1.5px solid var(--border);
+    }
+    .vip-plan-item.active {
+      border-color: var(--pink);
+      background: rgba(236, 72, 153, 0.12);
+    }
+    .vip-radio {
+      width: 18px; height: 18px; border-radius: 50%;
+      border: 2px solid var(--muted); flex-shrink: 0; position: relative;
+    }
+    .vip-plan-item.active .vip-radio { border-color: var(--pink); }
+    .vip-plan-item.active .vip-radio::after {
+      content: ""; position: absolute; inset: 3px; border-radius: 50%; background: var(--pink);
+    }
+    .vip-tag {
+      display: inline-block; padding: 2px 8px; border-radius: 8px;
+      font-size: 10px; font-weight: 700; background: rgba(255, 255, 255, 0.1); color: #e9d5ff;
+    }
+    .vip-strike { font-size: 11px; color: var(--muted); text-decoration: line-through; }
+    .vip-price { font-size: 18px; font-weight: 700; color: var(--gold); }
+    .btn-khqr-gold {
+      width: 100%; border: none; border-radius: 16px; padding: 14px;
+      font-size: 15px; font-weight: 700; color: #1d1200; cursor: pointer;
+      background: linear-gradient(180deg, #fde047, #f59e0b);
+    }
+
+    /* Floating Widget */
+    .float-widget {
+      position: fixed;
+      right: 14px;
+      bottom: 82px;
+      z-index: 35;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--pink), var(--purple));
+      display: grid;
+      place-items: center;
+      text-align: center;
+      line-height: 1.1;
+      font-weight: 700;
+      font-size: 10px;
+      box-shadow: 0 6px 20px rgba(124, 58, 237, 0.4);
+      cursor: pointer;
+    }
+
+    .float-close {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: none;
+      background: #1c162b;
+      color: #fff;
+      font-size: 10px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 400px;
+      background: linear-gradient(180deg, #211638 0%, #120e1e 100%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 22px;
+      padding: 18px;
+      position: relative;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .checkin-pill {
+      display: inline-block;
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      color: var(--gold);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 14px 0;
+    }
+
+    .day-box {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 6px;
+      text-align: center;
+      font-size: 11px;
+    }
+
+    .day-box.claimed {
+      border-color: var(--green);
+      background: rgba(52, 211, 153, 0.1);
+    }
+
+    .day-box.today {
+      border: 1.5px solid var(--pink);
+      background: rgba(236, 72, 153, 0.14);
+    }
+
+    .day-box.day-7 {
+      grid-column: span 2;
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.15), rgba(236, 72, 153, 0.1));
+      border-color: rgba(251, 191, 36, 0.4);
+    }
+
+    /* Real Video Container */
+    .video-box {
+      position: relative;
+      background: #06040a;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      min-height: 170px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .video-box video {
+      width: 100%;
+      max-height: 240px;
+      border-radius: 10px;
+      background: #000;
+    }
+
+    .video-box.pseudo-fullscreen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      width: 100vw;
+      height: 100vh;
+      max-height: 100vh;
+      border-radius: 0;
+      padding: 0;
+      background: #000;
+    }
+
+    .video-box.pseudo-fullscreen video {
+      width: 100%;
+      height: 100%;
+      max-height: 100vh;
+      object-fit: contain;
+      border-radius: 0;
+    }
+
+    .exit-fs-btn {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 10000;
+      display: none;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(10, 8, 18, 0.78);
+      color: #fff;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .video-box.pseudo-fullscreen + .exit-fs-btn {
+      display: inline-flex;
+    }
+
+    .auto-next-bar {
+      margin-top: 8px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: rgba(236, 72, 153, 0.14);
+      border: 1px solid rgba(236, 72, 153, 0.35);
+      font-size: 12px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .player-controls {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .player-controls button { flex: 1; }
+
+    .ep-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin: 10px 0 14px 0;
+    }
+
+    .ep-btn {
+      padding: 8px 4px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: #fff;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .ep-btn.active {
+      background: linear-gradient(90deg, var(--pink), var(--purple));
+      border-color: transparent;
+      font-weight: 700;
+    }
+
+    .ep-btn.locked { color: var(--gold); }
+
+    /* Bottom Nav (4 Tabs) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 66px;
+      background: rgba(12, 9, 20, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 40;
+    }
+
+    .nav-item {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 500;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .nav-icon { font-size: 18px; line-height: 1; }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <!-- Header -->
+  <header class="topbar">
+    <div class="brand">
+      <img id="headerLogo" src="/logo.png" alt="AI_Drama" class="brand-logo-img" onerror="this.style.display='none'" />
+      <div>
+        <div class="brand-name">AI_DRAMA</div>
+        <div class="brand-sub" id="userSub">Mini App</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="pill pill-vip" onclick="openVipModal()">👑 VIP</button>
+      <button class="pill" onclick="openCheckin()">
+        <svg class="money-svg" width="18" height="12" viewBox="0 0 24 16" fill="none" aria-hidden="true">
+          <rect x="1" y="1" width="22" height="14" rx="3" fill="#10b981" stroke="#6ee7b7" stroke-width="1.5"/>
+          <circle cx="12" cy="8" r="3.2" fill="#ecfdf5"/>
+          <path d="M12 5.4v5.2M10.8 6.8c0-.6.5-1 1.2-1s1.2.4 1.2.9-.5.9-1.2 1-1.2.4-1.2 1 .5 1 1.2 1 1.2-.4 1.2-1" stroke="#047857" stroke-width="1.2" stroke-linecap="round"/>
+        </svg>
+        <span id="coinBtn">$0.00</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Tab: Home -->
+    <section id="tab-home">
+      <div class="hero-slider" id="heroSlider"></div>
+      <div class="slider-dots" id="sliderDots"></div>
+
+      <!-- Continue Watching -->
+      <div id="continueBox"></div>
+
+      <input class="search-box" id="searchInput" type="text" placeholder="🔍 ស្វែងរករឿងភាគ..." oninput="onSearchInput()" />
+
+      <div class="chips" id="categoryChips">
+        <button class="chip active" data-cat="ទាំងអស់" onclick="setCategory(this)">ទាំងអស់</button>
+        <button class="chip" data-cat="រឿងភាគ" onclick="setCategory(this)">រឿងភាគ</button>
+        <button class="chip" data-cat="រឿងដុំ" onclick="setCategory(this)">រឿងដុំ</button>
+        <button class="chip" data-cat="និយាយខ្មែរ" onclick="setCategory(this)">និយាយខ្មែរ</button>
+        <button class="chip" data-cat="ឥតគិតថ្លៃ" onclick="setCategory(this)">ឥតគិតថ្លៃ</button>
+      </div>
+
+      <div class="section-head">
+        <h3 class="section-title" id="trendingTitle">រឿងកំពុងពេញនិយម</h3>
+        <button class="checkin-link" onclick="openCheckin()">🎁 ចុះវត្តមាន</button>
+      </div>
+      <div class="grid" id="dramaGrid"></div>
+    </section>
+
+    <!-- Tab: Library -->
+    <section id="tab-library" style="display: none;">
+      <div class="section-head">
+        <h3 class="section-title" id="libraryTitle">📚 បណ្ណាល័យ (រឿងដែលបានរក្សាទុក)</h3>
+      </div>
+      <div class="grid" id="libraryGrid"></div>
+    </section>
+
+    <!-- Tab: Wallet / Profile -->
+    <section id="tab-info" style="display: none;">
+      <div id="profileContainer"></div>
+      <div class="panel" id="walletPanel" style="display: none;">
+        <h3 id="infoTitle" style="margin-top: 0;">ព័ត៌មាន</h3>
+        <p id="infoBody" style="color: var(--muted); font-size: 13px; line-height: 1.6;"></p>
+        <div id="infoExtra"></div>
+        <div style="display:flex;gap:8px;margin-top:10px;">
+          <button class="btn-secondary" style="flex:1;" onclick="openPayModal()">💳 បញ្ចូលលុយ / VIP</button>
+          <button class="btn-gradient" style="flex:1;" onclick="openCheckin()">📅 ចុះវត្តមាន</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating Shortcut -->
+  <div class="float-widget" id="floatWidget" onclick="openCheckin()">
+    <button class="float-close" onclick="event.stopPropagation(); document.getElementById('floatWidget').style.display='none';">×</button>
+    <span>AI<br>VIP</span>
+  </div>
+
+  <!-- VIP Info Modal -->
+  <div class="modal-backdrop" id="vipModal">
+    <div class="modal-card">
+      <button class="close-btn" onclick="closeVipModal()">✕</button>
+      <div style="text-align: center;">
+        <div style="font-size: 38px; margin-bottom: 4px;">👑</div>
+        <span class="checkin-pill" id="vipModalBadge">● សិទ្ធិពិសេស VIP</span>
+        <h2 style="margin: 4px 0; font-size: 20px;">AI_DRAMA VIP Pass</h2>
+        <div id="vipModalDesc" style="font-size: 12px; color: var(--muted); margin-bottom: 14px;">
+          ដោះសោភាគពិសេសដោយប្រើសមតុល្យក្នុងកាបូប ឬទូទាត់តាម ABA PayWay (KHQR)។
+        </div>
+      </div>
+
+      <div class="vip-perk">
+        <span>🎬 ភាគ 1–2 ឥតគិតថ្លៃ</span>
+        <span style="color: var(--green); font-weight: 700;">FREE</span>
+      </div>
+      <div class="vip-perk">
+        <span>🔓 ដោះសោភាគបន្ថែម</span>
+        <span style="color: var(--gold); font-weight: 700;">$0.05 / ភាគ</span>
+      </div>
+      <div class="vip-perk">
+        <span>📅 រង្វាន់ចុះវត្តមាន ៧ ថ្ងៃ</span>
+        <span style="color: var(--green); font-weight: 700;">ដល់ $0.50</span>
+      </div>
+
+      <div style="display: flex; gap: 8px; margin-top: 14px;">
+        <button class="btn-secondary" style="flex: 1;" onclick="closeVipModal(); openCheckin();">🎁 ចុះវត្តមាន</button>
+        <button class="btn-gradient" style="flex: 1;" onclick="closeVipModal(); openVipPlansModal();">👑 មើលកញ្ចប់ VIP</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIP Plans Modal -->
+  <div class="modal-backdrop" id="vipPlansModal">
+    <div class="modal-card">
+      <button class="close-btn" onclick="closeVipPlansModal()">✕</button>
+      <div style="text-align:center;">
+        <div style="width:54px;height:54px;margin:0 auto 8px;border-radius:16px;background:linear-gradient(180deg,#fde047,#f59e0b);display:grid;place-items:center;font-size:28px;color:#1d1200;">👑</div>
+        <h2 style="margin:0;font-size:22px;">សមាជិក VIP</h2>
+        <div style="font-size:12px;color:var(--muted);margin-top:4px;">មើលគ្រប់រឿងទាំងអស់ដោយមិនចាំបាច់ទិញម្ដងៗ</div>
+      </div>
+      <div style="margin:12px 0;font-size:12px;color:#e4dff2;line-height:1.8;">
+        <div>✓ មើលគ្រប់រឿង និងគ្រប់ភាគ</div>
+        <div>✓ រឿងភាគ AI ថ្មីៗរៀងរាល់សប្ដាហ៍</div>
+        <div>✓ គុណភាពច្បាស់ HD</div>
+      </div>
+      <div class="vip-plan-list" id="vipPlansList"></div>
+      <button class="btn-khqr-gold" onclick="paySelectedVipPlan()">⊞ បង់តាម KHQR</button>
+    </div>
+  </div>
+
+  <!-- ABA PayWay Payment Modal -->
+  <div class="modal-backdrop" id="payModal">
+    <div class="modal-card">
+      <button class="close-btn" onclick="closePayModal()">✕</button>
+      <div style="text-align:center;">
+        <span class="checkin-pill">● ABA PayWay • KHQR</span>
+        <h2 style="margin:4px 0;font-size:19px;">ទូទាត់ប្រាក់ • SOKMEAN KORB</h2>
+        <div id="payStatusText" style="font-size:12px;color:var(--muted);margin-bottom:10px;">
+          ជ្រើសរើសកញ្ចប់ រួចចុច «បង់តាម ABA PayWay (KHQR)»
+        </div>
+        <img src="/khqr-payment.png" alt="KHQR Payment" style="width:100%;max-width:240px;border-radius:14px;border:1px solid var(--border);" onerror="this.style.display='none'" />
+      </div>
+
+      <select id="payPlan" class="search-box" style="margin:12px 0 8px 0;border-radius:12px;padding:10px;">
+        <option value="topup_1|$1.00">បញ្ចូលលុយ — $1.00</option>
+        <option value="topup_3|$3.00">បញ្ចូលលុយ — $3.00</option>
+        <option value="topup_5|$5.00">បញ្ចូលលុយ — $5.00</option>
+        <option value="topup_10|$10.00">បញ្ចូលលុយ — $10.00</option>
+        <option value="vip_7d|$2.99">VIP 1 សប្ដាហ៍ — $2.99</option>
+        <option value="vip_14d|$5.99">VIP 2 សប្ដាហ៍ — $5.99</option>
+        <option value="vip_30d|$9.99">VIP 1 ខែ — $9.99</option>
+        <option value="vip_120d|$25.99">VIP 4 ខែ — $25.99</option>
+        <option value="vip_lifetime|$99.99">VIP មួយជីវិត — $99.99</option>
+      </select>
+
+      <button class="btn-gradient" style="width:100%;margin-bottom:8px;" onclick="startPayWayFromModal()">
+        💳 បង់តាម ABA PayWay (KHQR)
+      </button>
+
+      <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
+
+      <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">ជម្រើសបម្រុង៖ ផ្ញើវិក្កយបត្រទៅ Admin</div>
+      <input id="receiptInput" type="file" accept="image/*" style="width:100%;font-size:12px;color:var(--muted);" />
+      <button class="btn-secondary" id="submitReceiptBtn" style="width:100%;margin-top:8px;" onclick="submitPaymentReceipt()">
+        📤 ផ្ញើវិក្កយបត្រ
+      </button>
+    </div>
+  </div>
+
+  <!-- Daily Check-in Modal -->
+  <div class="modal-backdrop" id="checkinModal">
+    <div class="modal-card">
+      <button class="close-btn" onclick="closeCheckin()">✕</button>
+      <div style="text-align: center;">
+        <div style="font-size: 38px; margin-bottom: 4px;">📅</div>
+        <span class="checkin-pill">● ចុះវត្តមានប្រចាំថ្ងៃ</span>
+        <h2 style="margin: 4px 0; font-size: 22px;" id="streakHeading">ថ្ងៃទី 1 នៃ 7</h2>
+        <div style="font-size: 12px; color: var(--muted);">
+          ចូលរៀងរាល់ថ្ងៃ រង្វាន់កាន់តែធំ — ថ្ងៃទី 7 ធំជាងគេ!
+        </div>
+      </div>
+
+      <div class="days-grid" id="daysGrid"></div>
+
+      <div style="text-align: center; font-size: 11px; color: var(--muted); margin-bottom: 12px;">
+        ខកមួយថ្ងៃ ត្រូវចាប់ផ្ដើមពីថ្ងៃទី 1 វិញ
+      </div>
+      <button class="btn-gradient" style="width: 100%;" id="claimBtn" onclick="claimReward()">ទទួល +$0.02</button>
+    </div>
+  </div>
+
+  <!-- Video Player Modal -->
+  <div class="modal-backdrop" id="playerModal">
+    <div class="modal-card">
+      <button class="close-btn" onclick="closePlayer()">✕</button>
+      <h3 id="playerTitle" style="margin: 0 30px 4px 0; font-size: 16px;"></h3>
+      <p id="playerMeta" style="color: var(--muted); font-size: 12px; margin: 0 0 12px 0;"></p>
+
+      <div class="video-box" id="playerScreen"></div>
+      <button class="exit-fs-btn" id="exitFsBtn" onclick="exitPseudoFullscreen()">✕ ចាកចេញពី Fullscreen</button>
+
+      <div class="auto-next-bar" id="autoNextBar">
+        <span id="autoNextText">កំពុងប្ដូរទៅភាគបន្ទាប់...</span>
+        <button class="btn-secondary" style="padding: 4px 10px;" onclick="cancelAutoNext()">បោះបង់</button>
+      </div>
+
+      <div class="player-controls">
+        <button class="btn-secondary" onclick="stepEpisode(-1)">⏮ ភាគមុន</button>
+        <button class="btn-secondary" onclick="toggleVideoFullscreen()">⛶ Fullscreen</button>
+        <button class="btn-secondary" onclick="stepEpisode(1)">ភាគបន្ទាប់ ⏭</button>
+      </div>
+
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 12px;">
+        <span style="font-size: 12px; color: var(--muted);">ជ្រើសរើសភាគ</span>
+        <button class="checkin-link" onclick="shareCurrentDrama()">🔗 ចែករំលែក</button>
+      </div>
+      <div class="ep-grid" id="epGrid"></div>
+
+      <button class="btn-gradient" style="width: 100%;" onclick="closePlayer()">បិទ</button>
+    </div>
+  </div>
+
+  <!-- Bottom Nav (4 Tabs) -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" id="nav-home" onclick="switchTab('home')"><span class="nav-icon">🏠</span><span id="navHomeLabel">ទំព័រដើម</span></button>
+    <button class="nav-item" id="nav-library" onclick="switchTab('library')"><span class="nav-icon">📚</span><span id="navLibLabel">បណ្ណាល័យ</span></button>
+    <button class="nav-item" id="nav-wallet" onclick="switchTab('wallet')"><span class="nav-icon">👛</span><span id="navWalletLabel">កាបូបលុយ</span></button>
+    <button class="nav-item" id="nav-profile" onclick="switchTab('profile')"><span class="nav-icon">👤</span><span id="navProfileLabel">គណនី</span></button>
+  </nav>
+
+  <script>
+    const TELEGRAM_BOT_USERNAME = "YOUR_NEW_BOT_USERNAME"; // TODO: ដាក់ username របស់ Bot ថ្មី
+    const TELEGRAM_APP_NAME = "app";
+    const TELEGRAM_CHANNEL_URL = "https://t.me/YOUR_NEW_BOT_USERNAME"; // TODO: ដាក់ URL របស់ Bot/Channel ថ្មី
+
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    function haptic() {
+      try { tg?.HapticFeedback?.impactOccurred("light"); } catch (_) {}
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[c]));
+    }
+
+    function moneyIconHTML(isJackpot = false) {
+      if (isJackpot) {
+        return `
+          <svg class="money-svg" width="34" height="22" viewBox="0 0 36 24" fill="none" aria-hidden="true">
+            <rect x="1.5" y="2" width="33" height="20" rx="4" fill="#059669" stroke="#fbbf24" stroke-width="1.8"/>
+            <rect x="5" y="5.5" width="26" height="13" rx="2.5" stroke="#a7f3d0" stroke-width="1" stroke-dasharray="2 2"/>
+            <circle cx="18" cy="12" r="4.4" fill="#fef3c7"/>
+            <text x="18" y="14.7" text-anchor="middle" font-size="7.5" font-weight="800" fill="#065f46">$</text>
+          </svg>
+        `;
+      }
+      return `
+        <svg class="money-svg" width="28" height="18" viewBox="0 0 30 20" fill="none" aria-hidden="true">
+          <rect x="1.2" y="2" width="27.6" height="16" rx="3.5" fill="#10b981" stroke="#6ee7b7" stroke-width="1.5"/>
+          <circle cx="15" cy="10" r="3.8" fill="#ecfdf5"/>
+          <text x="15" y="12.5" text-anchor="middle" font-size="6.8" font-weight="800" fill="#047857">$</text>
+        </svg>
+      `;
+    }
+
+    function isSafeMediaUrl(url) {
+      if (!url || typeof url !== "string") return false;
+      const u = url.trim();
+      if (/['"()\r\n\s]/.test(u)) return false;
+      return u.startsWith("/uploads/") || u.startsWith("https://");
+    }
+
+    function isSafeGradient(grad) {
+      if (!grad || typeof grad !== "string") return false;
+      const g = grad.trim();
+      if (!/^linear-gradient\([a-zA-Z0-9#(),.\s%-]+\)$/.test(g)) return false;
+      return !/url\s*\(|expression\s*\(|javascript:/i.test(g);
+    }
+
+    function withCacheBust(url, version) {
+      if (!version) return url;
+      const sep = url.includes("?") ? "&" : "?";
+      return `${url}${sep}v=${encodeURIComponent(String(version))}`;
+    }
+
+    function getDramaTotalEps(d) {
+      const listLen = Array.isArray(d?.episodes) ? d.episodes.length : 0;
+      const maxEp = Array.isArray(d?.episodes)
+        ? d.episodes.reduce((m, e) => Math.max(m, Number(e?.ep) || 0), 0)
+        : 0;
+      return Math.max(1, Number(d?.totalEps) || 0, listLen, maxEp);
+    }
+
+    function refreshHeaderLogo(version) {
+      const logoEl = document.getElementById("headerLogo");
+      if (!logoEl) return;
+      logoEl.style.display = "";
+      logoEl.src = withCacheBust("/logo.png", version || Date.now());
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    const user = tg?.initDataUnsafe?.user;
+    const userKey = user?.id ? `tg_${user.id}` : "guest";
+    document.getElementById("userSub").textContent = user
+      ? `${user.first_name} • ID: ${user.id}`
+      : "Test Mode";
+
+    let dramas = [];
+    let isLoadingDramas = true;
+
+    const rewardCents = [2, 2, 3, 3, 5, 5, 50];
+    const storageKey = `ai_drama18_state_v1_${userKey}`;
+
+    const WALLET_PACKS = [
+      { id: "topup_1", price: "$1", amount: "$1.00", get: "ទទួលបាន $2.50", bonus: "បន្ថែម $0.50", first: "+$1 ថែមលើកដំបូង", tag: "" },
+      { id: "topup_3", price: "$3", amount: "$3.00", get: "ទទួលបាន $7.00", bonus: "បន្ថែម $1", first: "+$3 ថែមលើកដំបូង", tag: "" },
+      { id: "topup_5", price: "$5", amount: "$5.00", get: "ទទួលបាន $12.00", bonus: "បន្ថែម $2", first: "+$5 ថែមលើកដំបូង", tag: "ពេញនិយម" },
+      { id: "topup_10", price: "$10", amount: "$10.00", get: "ទទួលបាន $18.00", bonus: "បន្ថែម $3", first: "+$5 ថែមលើកដំបូង", tag: "ពេញនិយម" }
+    ];
+    let selectedPackId = "topup_5";
+    let selectedPromo = "first_100";
+
+    const VIP_PLANS = [
+      { id: "vip_7d", label: "1 សប្ដាហ៍", perDay: "$0.43/ថ្ងៃ", tag: "កញ្ចប់ដំបូង", strike: "$5.99", price: "$2.99", amountUsd: 2.99 },
+      { id: "vip_14d", label: "2 សប្ដាហ៍", perDay: "$0.43/ថ្ងៃ", tag: "ចំណេញនិងពេញនិយម", strike: "", price: "$5.99", amountUsd: 5.99 },
+      { id: "vip_30d", label: "1 ខែ", perDay: "$0.33/ថ្ងៃ", tag: "ពេញនិយមខ្លាំង", strike: "$15.99", price: "$9.99", amountUsd: 9.99 },
+      { id: "vip_120d", label: "4 ខែ", perDay: "$0.22/ថ្ងៃ", tag: "ចំណេញខ្លាំង", strike: "$35.99", price: "$25.99", amountUsd: 25.99 },
+      { id: "vip_lifetime", label: "មួយជីវិត", perDay: "$0.03/ថ្ងៃ", tag: "ពេលដាច់ភ្ជាប់វិញស្វ័យប្រវត្តិ", strike: "$150", price: "$99.99", amountUsd: 99.99 }
+    ];
+    let selectedVipPlanId = "vip_30d";
+
+    function localDayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function loadLocalState() {
+      const raw = JSON.parse(localStorage.getItem(storageKey) || "null");
+      if (raw && typeof raw.balanceCents === "number") {
+        return {
+          balanceCents: raw.balanceCents,
+          streak: Number(raw.streak) || 0,
+          lastClaimDay: raw.lastClaimDay || "",
+          claimedToday: Boolean(raw.claimedToday),
+          favorites: Array.isArray(raw.favorites) ? raw.favorites : [],
+          unlocked: raw.unlocked && typeof raw.unlocked === "object" ? raw.unlocked : {},
+          lastWatched: raw.lastWatched || null,
+          positions: raw.positions && typeof raw.positions === "object" ? raw.positions : {},
+          ledger: Array.isArray(raw.ledger) ? raw.ledger : [],
+          lang: raw.lang === "en" ? "en" : "km",
+          vipActive: Boolean(raw.vipActive),
+          vipExpiresAt: Number(raw.vipExpiresAt) || 0,
+          recentPayments: Array.isArray(raw.recentPayments) ? raw.recentPayments : []
+        };
+      }
+      const v2 = null; // Disabled legacy ai_drama_state_v2 migration for new mini app
+      return {
+        balanceCents: v2 ? Math.round((Number(v2.balance) || 0) * 100) : 0,
+        streak: v2 ? (Number(v2.dayIndex) || 0) % 7 : 0,
+        lastClaimDay: "",
+        claimedToday: false,
+        favorites: Array.isArray(v2?.favorites) ? v2.favorites : [],
+        unlocked: v2?.unlocked && typeof v2.unlocked === "object" ? v2.unlocked : {},
+        lastWatched: v2?.lastWatched || null,
+        positions: {},
+        ledger: [],
+        lang: "km",
+        vipActive: false,
+        vipExpiresAt: 0,
+        recentPayments: []
+      };
+    }
+
+    let state = loadLocalState();
+    state.favorites = Array.isArray(state.favorites) ? state.favorites : [];
+    let serverSynced = false;
+
+    function formatMoneyFromCents(cents) {
+      return `$${(Math.max(0, Number(cents) || 0) / 100).toFixed(2)}`;
+    }
+
+    function pushLedger(title, deltaCents) {
+      state.ledger = Array.isArray(state.ledger) ? state.ledger : [];
+      state.ledger.unshift({
+        title,
+        deltaCents,
+        at: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      });
+      state.ledger = state.ledger.slice(0, 20);
+    }
+
+    function applyLanguageUI() {
+      const isEn = state.lang === "en";
+      document.getElementById("navHomeLabel").textContent = isEn ? "Home" : "ទំព័រដើម";
+      document.getElementById("navLibLabel").textContent = isEn ? "Library" : "បណ្ណាល័យ";
+      document.getElementById("navWalletLabel").textContent = isEn ? "Wallet" : "កាបូបលុយ";
+      document.getElementById("navProfileLabel").textContent = isEn ? "Profile" : "គណនី";
+      document.getElementById("trendingTitle").textContent = isEn ? "Trending Dramas" : "រឿងកំពុងពេញនិយម";
+      document.getElementById("searchInput").placeholder = isEn ? "🔍 Search dramas..." : "🔍 ស្វែងរករឿងភាគ...";
+      document.getElementById("libraryTitle").textContent = isEn ? "📚 Library (Saved Dramas)" : "📚 បណ្ណាល័យ (រឿងដែលបានរក្សាទុក)";
+    }
+
+    function renderInfoTabIfActive() {
+      if (document.getElementById("nav-wallet")?.classList.contains("active")) {
+        renderWalletView();
+      } else if (document.getElementById("nav-profile")?.classList.contains("active")) {
+        renderProfileView();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(storageKey, JSON.stringify(state));
+      document.getElementById("coinBtn").textContent = formatMoneyFromCents(state.balanceCents);
+      applyLanguageUI();
+      renderInfoTabIfActive();
+    }
+
+    function isClaimedToday() {
+      return serverSynced ? Boolean(state.claimedToday) : state.lastClaimDay === localDayKey();
+    }
+
+    function getBgStyle(d) {
+      if (isSafeMediaUrl(d.posterUrl)) {
+        const version = d.updatedAt || d.createdAt || d.id || "";
+        const poster = withCacheBust(d.posterUrl.trim(), version);
+        if (isSafeMediaUrl(poster)) {
+          return `background-image: url('${escapeHtml(poster)}'); background-size: cover; background-position: center 15%; background-repeat: no-repeat;`;
+        }
+      }
+      const fallbackGrad = isSafeGradient(d.grad)
+        ? d.grad.trim()
+        : "linear-gradient(135deg, #271b42, #110d1f)";
+      return `background: ${fallbackGrad};`;
+    }
+
+    // VIP & Payment Modals
+    async function syncWalletSummary() {
+      try {
+        const res = await fetch("/api/wallet/summary", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ initData: tg?.initData || "", userId: user?.id || null })
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data?.ok) return;
+        state.balanceCents = Math.max(0, Math.round((Number(data.balance) || 0) * 100));
+        state.vipActive = Boolean(data.vipActive);
+        state.vipExpiresAt = Number(data.vipExpiresAt) || 0;
+        state.recentPayments = Array.isArray(data.payments) ? data.payments : [];
+        saveState();
+      } catch (_) {}
+    }
+
+    async function openVipModal() {
+      haptic();
+      await syncWalletSummary();
+      const badge = document.getElementById("vipModalBadge");
+      const desc = document.getElementById("vipModalDesc");
+      if (state.vipActive && state.vipExpiresAt > Date.now()) {
+        const expDate = new Date(state.vipExpiresAt).toLocaleDateString();
+        badge.textContent = "● VIP ACTIVE";
+        desc.textContent = `គណនី VIP របស់អ្នកកំពុងដំណើរការរហូតដល់ ${expDate}។`;
+      } else {
+        badge.textContent = "● សិទ្ធិពិសេស VIP";
+        desc.textContent = "ដោះសោភាគពិសេសដោយប្រើសមតុល្យក្នុងកាបូប ឬទូទាត់តាម ABA PayWay (KHQR)។";
+      }
+      document.getElementById("vipModal").classList.add("open");
+    }
+
+    function closeVipModal() {
+      document.getElementById("vipModal").classList.remove("open");
+    }
+
+    function renderVipPlansList() {
+      const el = document.getElementById("vipPlansList");
+      if (!el) return;
+      el.innerHTML = VIP_PLANS.map(p => `
+        <div class="vip-plan-item ${p.id === selectedVipPlanId ? "active" : ""}" onclick="selectedVipPlanId='${p.id}'; renderVipPlansList();">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span class="vip-radio"></span>
+            <div>
+              <div style="font-weight:700;font-size:14px;">${escapeHtml(p.label)}</div>
+              <div style="font-size:11px;color:var(--muted);">${escapeHtml(p.perDay)}</div>
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <span class="vip-tag">${escapeHtml(p.tag)}</span>
+            <div style="margin-top:4px;">
+              ${p.strike ? `<span class="vip-strike">${escapeHtml(p.strike)}</span> ` : ""}
+              <span class="vip-price">${escapeHtml(p.price)}</span>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function openVipPlansModal() {
+      haptic();
+      renderVipPlansList();
+      document.getElementById("vipPlansModal")?.classList.add("open");
+    }
+
+    function closeVipPlansModal() {
+      document.getElementById("vipPlansModal")?.classList.remove("open");
+    }
+
+    async function paySelectedVipPlan() {
+      const planObj = VIP_PLANS.find(p => p.id === selectedVipPlanId) || VIP_PLANS[2];
+      await startPayWayCheckout(planObj.id);
+    }
+
+    let paywayPollTimer = null;
+
+    function stopPaywayPoll() {
+      if (paywayPollTimer) {
+        clearInterval(paywayPollTimer);
+        paywayPollTimer = null;
+      }
+    }
+
+    function openPayModal(plan = null, amount = null) {
+      haptic();
+      if (plan && amount) {
+        const sel = document.getElementById("payPlan");
+        const val = `${plan}|${amount}`;
+        if (sel && [...sel.options].some(o => o.value === val)) sel.value = val;
+      }
+      document.getElementById("payStatusText").textContent = "ជ្រើសរើសកញ្ចប់ រួចចុច «បង់តាម ABA PayWay (KHQR)»";
+      document.getElementById("payModal").classList.add("open");
+    }
+
+    function closePayModal() {
+      stopPaywayPoll();
+      document.getElementById("payModal").classList.remove("open");
+    }
+
+    async function startPayWayFromModal() {
+      const [plan] = (document.getElementById("payPlan")?.value || "topup_1|$1.00").split("|");
+      await startPayWayCheckout(plan);
+    }
+
+    async function startPayWayCheckout(plan) {
+      haptic();
+      stopPaywayPoll();
+
+      try {
+        const res = await fetch("/api/payments/payway/create", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            plan,
+            initData: tg?.initData || "",
+            userId: user?.id || null,
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data?.ok) {
+          showToast(data?.message || "មិនអាចបង្កើត PayWay checkout បានទេ");
+          return;
+        }
+
+        const form = document.createElement("form");
+        form.method = "POST";
+        form.action = data.checkoutUrl;
+        form.target = "_blank";
+        Object.entries(data.fields || {}).forEach(([k, v]) => {
+          const input = document.createElement("input");
+          input.type = "hidden";
+          input.name = k;
+          input.value = String(v);
+          form.appendChild(input);
+        });
+        document.body.appendChild(form);
+        form.submit();
+        form.remove();
+
+        const prevBalance = Number(state.balanceCents) || 0;
+        const prevVip = Boolean(state.vipActive);
+        let tries = 0;
+
+        showToast("⏳ កំពុងរង់ចាំការបញ្ជាក់ពី ABA PayWay...");
+        paywayPollTimer = setInterval(async () => {
+          tries += 1;
+          await syncWalletSummary();
+          const credited =
+            (Number(state.balanceCents) || 0) > prevBalance ||
+            (!prevVip && state.vipActive);
+          if (credited) {
+            stopPaywayPoll();
+            showToast("✅ ការទូទាត់ ABA PayWay ជោគជ័យ!");
+            closePayModal();
+            closeVipPlansModal();
+          } else if (tries >= 24) {
+            stopPaywayPoll();
+          }
+        }, 5000);
+      } catch (_) {
+        showToast("បញ្ហាបណ្ដាញ សូមព្យាយាមម្ដងទៀត");
+      }
+    }
+
+    async function submitPaymentReceipt() {
+      const input = document.getElementById("receiptInput");
+      const file = input?.files?.[0];
+      if (!file) return showToast("សូមជ្រើសរើសរូបវិក្កយបត្រ");
+
+      const btn = document.getElementById("submitReceiptBtn");
+      btn.disabled = true;
+      try {
+        const [plan, amount] = document.getElementById("payPlan").value.split("|");
+        const fd = new FormData();
+        fd.append("receipt", file);
+        fd.append("plan", plan);
+        fd.append("amount", amount);
+        fd.append("initData", tg?.initData || "");
+        fd.append("userId", user?.id || "");
+        fd.append("username", user?.username || "");
+
+        const res = await fetch("/api/payments/receipt", { method: "POST", body: fd });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data?.ok) return showToast(data?.message || "ផ្ញើមិនបានទេ");
+
+        input.value = "";
+        await syncWalletSummary();
+        showToast("✅ បានផ្ញើវិក្កយបត្ររង់ចាំ Admin អនុម័ត");
+        closePayModal();
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // Hero Slider
+    let activeSlide = 0;
+    function renderHero() {
+      const slider = document.getElementById("heroSlider");
+      const dots = document.getElementById("sliderDots");
+      const featured = dramas.slice(0, 3);
+
+      if (featured.length === 0) {
+        slider.innerHTML = `
+          <div class="hero-slide active" style="background: linear-gradient(135deg, #24163d, #110d1f);">
+            <div class="hero-overlay"></div>
+            <div class="hero-content">
+              <span class="lang-badge">🎬 AI_DRAMA</span>
+              <h2 class="hero-title">${isLoadingDramas ? "កំពុងផ្ទុករឿង..." : "មិនទាន់មានរឿងដែលបាន Post ទេ"}</h2>
+              <div class="hero-meta">${isLoadingDramas ? "សូមរង់ចាំបន្តិច" : "សូម Upload រឿងដំបូងពី Admin Panel"}</div>
+            </div>
+          </div>
+        `;
+        dots.innerHTML = "";
+        return;
+      }
+
+      if (activeSlide >= featured.length) activeSlide = 0;
+
+      slider.innerHTML = featured.map((h, i) => `
+        <div class="hero-slide ${i === activeSlide ? "active" : ""}" style="${getBgStyle(h)}">
+          <div class="hero-overlay"></div>
+          <div class="hero-content">
+            <span class="lang-badge">🎙 ${escapeHtml(h.cat || "និយាយខ្មែរ")}</span>
+            <h2 class="hero-title">${escapeHtml(h.title)}</h2>
+            <div class="hero-meta">
+              <span style="color: var(--gold); font-weight: 700;">⭐ ${escapeHtml(h.rating || "9.2")}</span>
+              <span>${getDramaTotalEps(h)} ភាគ</span>
+              <span class="meta-tag">AI Drama</span>
+            </div>
+            <div class="hero-actions">
+              <button class="btn-gradient" onclick="openPlayer('${escapeHtml(h.id)}')">▶ មើលឥឡូវ</button>
+              <span class="free-note">2 ភាគដំបូងឥតគិតថ្លៃ</span>
+            </div>
+          </div>
+        </div>
+      `).join("");
+
+      dots.innerHTML = featured.map((_, i) => `
+        <span class="dot ${i === activeSlide ? "active" : ""}" onclick="goSlide(${i})"></span>
+      `).join("");
+    }
+
+    function goSlide(idx) {
+      haptic();
+      activeSlide = idx;
+      renderHero();
+    }
+
+    setInterval(() => {
+      const count = Math.min(3, dramas.length);
+      if (count > 0) {
+        activeSlide = (activeSlide + 1) % count;
+        renderHero();
+      }
+    }, 5000);
+
+    // Continue Watching
+    function renderContinueWatching() {
+      const box = document.getElementById("continueBox");
+      if (!state.lastWatched) {
+        box.innerHTML = "";
+        return;
+      }
+      const d = dramas.find(x => x.id === state.lastWatched.dramaId);
+      if (!d) {
+        box.innerHTML = "";
+        return;
+      }
+      const total = getDramaTotalEps(d);
+      const ep = Math.min(total, Math.max(1, Number(state.lastWatched.ep) || 1));
+      const pct = Math.min(100, Math.round((ep / total) * 100));
+      const sec = Math.floor(Number(state.positions?.[`${d.id}_${ep}`]) || 0);
+      const secLabel = sec > 0 ? ` • ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}` : "";
+      box.innerHTML = `
+        <div class="continue-card" onclick="openPlayer('${escapeHtml(d.id)}', ${ep})">
+          <div class="continue-info">
+            <div class="continue-title">▶ មើលបន្ត៖ ${escapeHtml(d.title)}</div>
+            <div class="continue-sub">ភាគ ${ep} / ${total} (${pct}%)${secLabel}</div>
+            <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+          </div>
+          <span style="color: var(--pink); font-size: 18px;">›</span>
+        </div>
+      `;
+    }
+
+    // Category & Grid
+    let activeCat = "ទាំងអស់";
+    let searchTimer;
+
+    function onSearchInput() {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(renderDramas, 150);
+    }
+
+    function setCategory(el) {
+      haptic();
+      document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+      el.classList.add("active");
+      activeCat = el.dataset.cat;
+      renderDramas();
+    }
+
+    function toggleFav(e, dramaId) {
+      e.stopPropagation();
+      haptic();
+      const idx = state.favorites.indexOf(dramaId);
+      if (idx >= 0) {
+        state.favorites.splice(idx, 1);
+        showToast("បានដកចេញពីបណ្ណាល័យ");
+      } else {
+        state.favorites.push(dramaId);
+        showToast("❤️ បានរក្សាទុកក្នុងបណ្ណាល័យ");
+      }
+      saveState();
+      renderDramas();
+      renderLibrary();
+    }
+
+    function cardHTML(d) {
+      const saved = state.favorites.includes(d.id);
+      const totalEps = getDramaTotalEps(d);
+      return `
+        <div class="drama-card" onclick="openPlayer('${escapeHtml(d.id)}')">
+          <div class="thumb" style="${getBgStyle(d)}">
+            <div class="thumb-overlay"></div>
+            <button class="fav-btn ${saved ? "saved" : ""}" onclick="toggleFav(event, '${escapeHtml(d.id)}')">${saved ? "♥" : "♡"}</button>
+            <div class="thumb-play">▶</div>
+            <span class="thumb-badge">${escapeHtml(d.cat || "និយាយខ្មែរ")}</span>
+            <span class="thumb-badge" style="color: var(--gold);">⭐ ${escapeHtml(d.rating || "9.2")}</span>
+          </div>
+          <div class="drama-body">
+            <div class="drama-title">${escapeHtml(d.title)}</div>
+            <div class="drama-sub">${totalEps} ភាគ • 2 ភាគឥតគិតថ្លៃ</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function skeletonGridHTML(count = 4) {
+      return Array.from({ length: count }, () => `
+        <div class="skeleton-card">
+          <div class="skeleton-thumb"></div>
+          <div class="skeleton-line"></div>
+        </div>
+      `).join("");
+    }
+
+    function renderDramas() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const grid = document.getElementById("dramaGrid");
+
+      if (isLoadingDramas && dramas.length === 0) {
+        grid.innerHTML = skeletonGridHTML(4);
+        return;
+      }
+
+      const filtered = dramas.filter(d => {
+        const matchCat = activeCat === "ទាំងអស់" || d.cat === activeCat;
+        const matchText = !q || String(d.title || "").toLowerCase().includes(q);
+        return matchCat && matchText;
+      });
+
+      grid.innerHTML = filtered.length
+        ? filtered.map(cardHTML).join("")
+        : `<div class="empty-state">🎬 មិនទាន់មានរឿងក្នុងប្រភេទនេះទេ</div>`;
+    }
+
+    function renderLibrary() {
+      const grid = document.getElementById("libraryGrid");
+      const favList = dramas.filter(d => state.favorites.includes(d.id));
+      grid.innerHTML = favList.length
+        ? favList.map(cardHTML).join("")
+        : `<div class="empty-state">📚 មិនទាន់មានរឿងដែលអ្នកបានរក្សាទុកទេ<br>ចុចរូប ♡ លើរឿងណាមួយដើម្បីរក្សាទុក</div>`;
+    }
+
+    // Daily Check-in
+    async function syncCheckinFromServer() {
+      try {
+        const res = await fetch("/api/checkin/status", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ initData: tg?.initData || "", userId: user?.id || null })
+        });
+        if (!res.ok) return false;
+        const data = await res.json();
+        if (!data?.ok) return false;
+
+        const prevCents = Number(state.balanceCents) || 0;
+        const serverCents = Math.max(0, Math.round((Number(data.balance) || 0) * 100));
+        const serverStreak = Number(data.streak);
+        const serverClaimed = Boolean(data.claimedToday);
+
+        if (serverSynced && serverCents > prevCents) {
+          pushLedger("ធ្វើសមកាលកម្មរង្វាន់ចុះវត្តមាន", serverCents - prevCents);
+          showToast(`💰 បានបូក +${formatMoneyFromCents(serverCents - prevCents)} ចូលកាបូប`);
+        }
+
+        state.balanceCents = serverCents;
+        if (Number.isFinite(serverStreak)) {
+          state.streak = Math.max(0, Math.min(6, serverStreak % 7));
+        }
+        state.claimedToday = serverClaimed;
+        if (serverClaimed) {
+          state.lastClaimDay = localDayKey();
+        }
+        serverSynced = true;
+        saveState();
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function renderCheckinModal() {
+      const claimed = isClaimedToday();
+      const currentIdx = Math.max(0, Math.min(6, (Number(state.streak) || 0) % 7));
+      document.getElementById("streakHeading").textContent = `ថ្ងៃទី ${currentIdx + 1} នៃ 7`;
+
+      const grid = document.getElementById("daysGrid");
+      grid.innerHTML = rewardCents.map((cents, idx) => {
+        const isDone = idx < currentIdx || (idx === currentIdx && claimed);
+        const isToday = idx === currentIdx && !claimed;
+        return `
+          <div class="day-box ${idx === 6 ? "day-7" : ""} ${isDone ? "claimed" : ""} ${isToday ? "today" : ""}">
+            <div style="color: var(--muted);">${idx === 6 ? "ធំជាងគេ • ថ្ងៃទី 7" : `ថ្ងៃទី ${idx + 1}`}</div>
+            <div style="margin: 5px 0; display:flex; justify-content:center;">${moneyIconHTML(idx === 6)}</div>
+            <div style="color: var(--gold); font-weight: 700;">${formatMoneyFromCents(cents)}</div>
+            <div style="font-size: 10px; color: var(--green);">${isDone ? "✓ បានទទួល" : ""}</div>
+          </div>
+        `;
+      }).join("");
+
+      const btn = document.getElementById("claimBtn");
+      if (claimed) {
+        btn.textContent = "បានទទួលរង្វាន់ថ្ងៃនេះរួចហើយ";
+        btn.disabled = true;
+      } else {
+        btn.textContent = `ទទួល +${formatMoneyFromCents(rewardCents[currentIdx])}`;
+        btn.disabled = false;
+      }
+    }
+
+    async function openCheckin() {
+      haptic();
+      await syncCheckinFromServer();
+      renderCheckinModal();
+      document.getElementById("checkinModal").classList.add("open");
+    }
+
+    function closeCheckin() {
+      document.getElementById("checkinModal").classList.remove("open");
+    }
+
+    let claiming = false;
+    async function claimReward() {
+      if (claiming || isClaimedToday()) return;
+      claiming = true;
+      const claimBtn = document.getElementById("claimBtn");
+      claimBtn.disabled = true;
+      haptic();
+
+      const currentIdx = Math.max(0, Math.min(6, (Number(state.streak) || 0) % 7));
+      try {
+        const res = await fetch("/api/checkin/claim", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ initData: tg?.initData || "", userId: user?.id || null })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data?.ok) {
+          if (res.status === 409) {
+            state.claimedToday = true;
+            state.lastClaimDay = localDayKey();
+            serverSynced = true;
+            saveState();
+          }
+          showToast(data?.message || "មិនអាចទទួលរង្វាន់បានទេ");
+          claiming = false;
+          renderCheckinModal();
+          return;
+        }
+
+        const reward = Number(data.rewardCents ?? rewardCents[currentIdx]);
+        const serverBalanceCents = Math.max(0, Math.round((Number(data.balance) || 0) * 100));
+        state.balanceCents = serverBalanceCents;
+        state.streak = (Number(data.streak) || (currentIdx + 1)) % 7;
+        state.lastClaimDay = localDayKey();
+        state.claimedToday = true;
+        serverSynced = true;
+        pushLedger("ចុះវត្តមានប្រចាំថ្ងៃ", reward);
+        saveState();
+        renderCheckinModal();
+        showToast(`🎉 ទទួលបាន +${formatMoneyFromCents(reward)} ដោយជោគជ័យ!`);
+      } catch (_) {
+        showToast("មិនអាចភ្ជាប់ Server បានទេ សូមព្យាយាមម្ដងទៀត");
+        renderCheckinModal();
+      } finally {
+        claiming = false;
+      }
+    }
+
+    // Video Player Modal
+    let currentDrama = null;
+    let currentEp = 1;
+    let autoNextTimer = null;
+
+    function clearAutoNext() {
+      if (autoNextTimer) {
+        clearInterval(autoNextTimer);
+        autoNextTimer = null;
+      }
+      document.getElementById("autoNextBar").style.display = "none";
+    }
+
+    function cancelAutoNext() {
+      clearAutoNext();
+    }
+
+    function getEpisodeObj(drama, epNum) {
+      if (Array.isArray(drama.episodes)) {
+        return drama.episodes.find(e => Number(e.ep) === Number(epNum)) || null;
+      }
+      return epNum === 1 && drama.videoUrl ? { ep: 1, videoUrl: drama.videoUrl, isVip: false } : null;
+    }
+
+    function isEpUnlocked(drama, epNum) {
+      if (state.vipActive && Number(state.vipExpiresAt || 0) > Date.now()) return true;
+      if (state.unlocked[`${drama.id}_${epNum}`]) return true;
+      const epObj = getEpisodeObj(drama, epNum);
+      if (epObj && epObj.isVip === true) return false;
+      if (epObj && epObj.isVip === false) return true;
+      return epNum <= 2;
+    }
+
+    function openPlayer(dramaId, startEp = null) {
+      haptic();
+      clearAutoNext();
+      currentDrama = dramas.find(d => d.id === dramaId);
+      if (!currentDrama) return;
+      const total = getDramaTotalEps(currentDrama);
+      const fallbackEp = startEp ?? (state.lastWatched?.dramaId === dramaId ? state.lastWatched.ep : 1);
+      currentEp = Math.min(total, Math.max(1, Number(fallbackEp) || 1));
+      document.getElementById("playerTitle").textContent = currentDrama.title;
+      document.getElementById("playerMeta").textContent = `${total} ភាគ • ⭐ ${currentDrama.rating || "9.2"} • ${currentDrama.cat || "និយាយខ្មែរ"}`;
+      renderPlayerState();
+      document.getElementById("playerModal").classList.add("open");
+    }
+
+    function renderPlayerState() {
+      if (!currentDrama) return;
+      clearAutoNext();
+      const screen = document.getElementById("playerScreen");
+      const unlocked = isEpUnlocked(currentDrama, currentEp);
+      const epObj = getEpisodeObj(currentDrama, currentEp);
+      const epUrl = epObj?.videoUrl || (currentEp === 1 ? currentDrama.videoUrl : "");
+
+      if (!unlocked) {
+        screen.innerHTML = `
+          <div style="padding: 16px;">
+            <div style="font-size: 32px; margin-bottom: 8px;">🔒</div>
+            <div style="font-weight: 700; color: #fff; margin-bottom: 6px;">ភាគទី ${currentEp} ត្រូវការដោះសោ</div>
+            <div style="font-size: 12px; color: var(--muted); margin-bottom: 12px;">ប្រើសមតុល្យ $0.05 ដើម្បីដោះសោភាគនេះ</div>
+            <button class="btn-gradient" id="unlockEpBtn" onclick="unlockEp()">🔓 ដោះសោ ($0.05)</button>
+          </div>
+        `;
+      } else if (isSafeMediaUrl(epUrl)) {
+        state.lastWatched = { dramaId: currentDrama.id, ep: currentEp };
+        saveState();
+        renderContinueWatching();
+        screen.innerHTML = `<video id="dramaVideo" src="${escapeHtml(epUrl)}" controls autoplay playsinline></video>`;
+        const video = document.getElementById("dramaVideo");
+        const posKey = `${currentDrama.id}_${currentEp}`;
+        const savedPos = Number(state.positions?.[posKey]) || 0;
+        if (savedPos > 2) {
+          video.addEventListener("loadedmetadata", () => {
+            if (savedPos < video.duration - 3) video.currentTime = savedPos;
+          }, { once: true });
+        }
+        video.addEventListener("timeupdate", () => {
+          if (video.currentTime > 1) {
+            state.positions = state.positions || {};
+            state.positions[posKey] = Math.floor(video.currentTime);
+            localStorage.setItem(storageKey, JSON.stringify(state));
+          }
+        });
+        video.addEventListener("ended", () => {
+          const total = getDramaTotalEps(currentDrama);
+          if (currentEp < total) {
+            let left = 4;
+            const bar = document.getElementById("autoNextBar");
+            const txt = document.getElementById("autoNextText");
+            bar.style.display = "flex";
+            txt.textContent = `ប្ដូរទៅ EP ${currentEp + 1} ក្នុង ${left}s...`;
+            autoNextTimer = setInterval(() => {
+              left -= 1;
+              if (left <= 0) {
+                clearAutoNext();
+                stepEpisode(1);
+              } else {
+                txt.textContent = `ប្ដូរទៅ EP ${currentEp + 1} ក្នុង ${left}s...`;
+              }
+            }, 1000);
+          }
+        });
+      } else {
+        screen.innerHTML = `<div>មិនទាន់មានវីដេអូសម្រាប់ភាគទី ${currentEp} ទេ</div>`;
+      }
+
+      const total = getDramaTotalEps(currentDrama);
+      const epGrid = document.getElementById("epGrid");
+      epGrid.innerHTML = Array.from({ length: total }, (_, i) => {
+        const epNum = i + 1;
+        const isUnl = isEpUnlocked(currentDrama, epNum);
+        return `
+          <button class="ep-btn ${epNum === currentEp ? "active" : ""} ${!isUnl ? "locked" : ""}" onclick="selectEp(${epNum})">
+            ${!isUnl ? "🔒 " : ""}EP ${epNum}
+          </button>
+        `;
+      }).join("");
+    }
+
+    function selectEp(epNum) {
+      haptic();
+      currentEp = epNum;
+      renderPlayerState();
+    }
+
+    function stepEpisode(delta) {
+      if (!currentDrama) return;
+      const total = getDramaTotalEps(currentDrama);
+      const next = currentEp + delta;
+      if (next < 1 || next > total) return;
+      currentEp = next;
+      renderPlayerState();
+    }
+
+    let unlocking = false;
+    async function unlockEp() {
+      if (!currentDrama || unlocking) return;
+      const costCents = 5;
+      unlocking = true;
+      const btn = document.getElementById("unlockEpBtn");
+      if (btn) btn.disabled = true;
+
+      try {
+        const res = await fetch("/api/episodes/unlock", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            initData: tg?.initData || "",
+            userId: user?.id || null,
+            dramaId: currentDrama.id,
+            ep: currentEp
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data?.ok) {
+          showToast(data?.message || "សមតុល្យមិនគ្រប់គ្រាន់ទេ! ចុះវត្តមានដើម្បីទទួលបន្ថែម");
+          unlocking = false;
+          if (btn) btn.disabled = false;
+          return;
+        }
+        if (typeof data.balance === "number") {
+          state.balanceCents = Math.max(0, Math.round(data.balance * 100));
+        } else {
+          state.balanceCents = Math.max(0, state.balanceCents - costCents);
+        }
+        state.unlocked[`${currentDrama.id}_${currentEp}`] = true;
+        if (!data.alreadyUnlocked) {
+          pushLedger(`ដោះសោ ${currentDrama.title} EP ${currentEp}`, -costCents);
+        }
+        saveState();
+        renderPlayerState();
+        showToast(`🔓 បានដោះសោភាគទី ${currentEp}`);
+      } catch (_) {
+        showToast("មិនអាចភ្ជាប់ Server បានទេ សូមព្យាយាមម្ដងទៀត");
+        if (btn) btn.disabled = false;
+      } finally {
+        unlocking = false;
+      }
+    }
+
+    function buildMiniAppShareLink(dramaId, epNum, extraPayload = "") {
+      const payload = extraPayload || `drama_${encodeURIComponent(dramaId)}_ep_${Number(epNum) || 1}`;
+      if (TELEGRAM_BOT_USERNAME && TELEGRAM_BOT_USERNAME !== "YOUR_BOT_USERNAME") {
+        return TELEGRAM_APP_NAME
+          ? `https://t.me/${TELEGRAM_BOT_USERNAME}/${TELEGRAM_APP_NAME}?startapp=${payload}`
+          : `https://t.me/${TELEGRAM_BOT_USERNAME}?startapp=${payload}`;
+      }
+      const url = new URL(window.location.origin + window.location.pathname);
+      url.searchParams.set("drama", dramaId);
+      url.searchParams.set("ep", String(epNum || 1));
+      return url.toString();
+    }
+
+    function copyTextSafe(text, successMsg) {
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast(successMsg))
+          .catch(() => showToast(text));
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showToast(successMsg);
+        } catch (_) {
+          showToast(text);
+        }
+        document.body.removeChild(ta);
+      }
+    }
+
+    function shareCurrentDrama() {
+      if (!currentDrama) return;
+      haptic();
+      const link = buildMiniAppShareLink(currentDrama.id, currentEp);
+      copyTextSafe(link, "🔗 បានចម្លង Link ចូលមើលរឿង");
+    }
+
+    function copyUserId() {
+      haptic();
+      const idText = String(user?.id || "guest");
+      copyTextSafe(idText, `📋 បានចម្លង ID: ${idText}`);
+    }
+
+    function inviteFriends() {
+      haptic();
+      const refCode = user?.id ? `ref_${user.id}` : "ref_guest";
+      const link = buildMiniAppShareLink("", 1, refCode);
+      copyTextSafe(link, "🎁 បានចម្លង Link អញ្ជើញមិត្តភក្តិ");
+    }
+
+    function openTelegramChannel() {
+      haptic();
+      if (tg?.openTelegramLink) {
+        tg.openTelegramLink(TELEGRAM_CHANNEL_URL);
+      } else {
+        window.open(TELEGRAM_CHANNEL_URL, "_blank", "noopener,noreferrer");
+      }
+    }
+
+    function toggleLanguage() {
+      haptic();
+      state.lang = state.lang === "en" ? "km" : "en";
+      saveState();
+      renderProfileView();
+      showToast(state.lang === "en" ? "🌐 Switched to English" : "🌐 បានប្ដូរទៅភាសាខ្មែរ");
+    }
+
+    function openFromStartParam() {
+      if (!dramas.length) return;
+      const startParam = tg?.initDataUnsafe?.start_param || "";
+      if (startParam) {
+        const match = String(startParam).match(/^drama_(.+)_ep_(\d+)$/);
+        if (match) {
+          const dramaId = decodeURIComponent(match[1]);
+          const epNum = Number(match[2]) || 1;
+          if (dramas.some(d => d.id === dramaId)) {
+            openPlayer(dramaId, epNum);
+            return;
+          }
+        }
+      }
+      const qs = new URLSearchParams(window.location.search);
+      const qDrama = qs.get("drama");
+      if (qDrama && dramas.some(d => d.id === qDrama)) {
+        openPlayer(qDrama, Number(qs.get("ep")) || 1);
+      }
+    }
+
+    function exitPseudoFullscreen() {
+      const box = document.getElementById("playerScreen");
+      box?.classList.remove("pseudo-fullscreen");
+      try {
+        if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen();
+        else if (document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen();
+      } catch (_) {}
+    }
+
+    async function toggleVideoFullscreen() {
+      const box = document.getElementById("playerScreen");
+      const video = box?.querySelector("video");
+      if (!video) return;
+
+      try {
+        if (document.fullscreenElement || document.webkitFullscreenElement) {
+          await exitPseudoFullscreen();
+          return;
+        }
+        if (video.requestFullscreen) {
+          await video.requestFullscreen();
+        } else if (video.webkitEnterFullscreen) {
+          video.webkitEnterFullscreen();
+        } else if (box.requestFullscreen) {
+          await box.requestFullscreen();
+        } else {
+          box.classList.toggle("pseudo-fullscreen");
+        }
+      } catch (_) {
+        box.classList.toggle("pseudo-fullscreen");
+        try {
+          if (window.Telegram?.WebApp?.requestFullscreen) {
+            window.Telegram.WebApp.requestFullscreen();
+          }
+        } catch (__) {}
+      }
+    }
+
+    document.addEventListener("fullscreenchange", () => {
+      if (!document.fullscreenElement) {
+        document.getElementById("playerScreen")?.classList.remove("pseudo-fullscreen");
+      }
+    });
+
+    function closePlayer() {
+      clearAutoNext();
+      exitPseudoFullscreen();
+      const video = document.querySelector("#playerScreen video");
+      if (video) video.pause();
+      document.getElementById("playerModal").classList.remove("open");
+    }
+
+    function getPurchasedStats() {
+      const keys = Object.keys(state.unlocked || {}).filter(k => state.unlocked[k]);
+      const dramaIds = new Set(keys.map(k => k.replace(/_\d+$/, "")));
+      return { purchasedDramas: dramaIds.size, purchasedEpisodes: keys.length };
+    }
+
+    function renderLedgerHTML() {
+      const items = Array.isArray(state.ledger) ? state.ledger : [];
+      return items.length
+        ? `<div class="ledger-list">${items.map(it => `
+            <div class="ledger-item">
+              <span>${escapeHtml(it.title)} <span style="color:var(--muted);">(${escapeHtml(it.at || "")})</span></span>
+              <span class="ledger-amount ${it.deltaCents >= 0 ? "pos" : "neg"}">${it.deltaCents >= 0 ? "+" : "-"}${formatMoneyFromCents(Math.abs(it.deltaCents))}</span>
+            </div>
+          `).join("")}</div>`
+        : `<div style="color:var(--muted);font-size:12px;margin-top:8px;">មិនទាន់មានប្រវត្តិប្រតិបត្តិការទេ</div>`;
+    }
+
+    function selectWalletPack(id) {
+      haptic();
+      selectedPackId = id;
+      renderWalletView();
+    }
+
+    function selectWalletPromo(p) {
+      haptic();
+      selectedPromo = p;
+      renderWalletView();
+    }
+
+    // Tabs
+    function renderWalletView() {
+      const isEn = state.lang === "en";
+      const fullName = user
+        ? `${user.first_name || ""} ${user.last_name || ""}`.trim() || "User"
+        : "Sok Mean";
+      const vipActive = Boolean(state.vipActive && Number(state.vipExpiresAt || 0) > Date.now());
+      const pack = WALLET_PACKS.find(p => p.id === selectedPackId) || WALLET_PACKS[2];
+
+      document.getElementById("walletPanel").style.display = "none";
+      document.getElementById("profileContainer").innerHTML = `
+        <h2 class="wallet-heading">${isEn ? "Wallet" : "កាបូបលុយ"}</h2>
+
+        <div class="wallet-balance-card">
+          <div class="wallet-balance-label">${isEn ? "Wallet Balance" : "សមតុល្យក្នុងកាបូប"}</div>
+          <div class="wallet-balance-amount">${formatMoneyFromCents(state.balanceCents)}</div>
+          <div class="wallet-balance-user">${escapeHtml(fullName)}</div>
+        </div>
+
+        <div class="wallet-vip-card">
+          <div>
+            <div class="wallet-vip-title">👑 ${isEn ? "VIP Member" : "សមាជិក VIP"}</div>
+            <div class="wallet-vip-sub">
+              ${vipActive
+                ? (isEn ? `Active until ${new Date(state.vipExpiresAt).toLocaleDateString()}` : `សកម្មដល់ ${new Date(state.vipExpiresAt).toLocaleDateString()}`)
+                : (isEn ? "Watch all dramas without unlocking" : "មើលគ្រប់រឿងទាំងអស់ដោយមិនចាំបាច់ទិញម្ដងៗ")}
+            </div>
+          </div>
+          <button class="btn-vip-gold" onclick="openVipPlansModal()">${isEn ? "Buy VIP" : "ទិញ VIP"}</button>
+        </div>
+
+        <div class="wallet-section-title">${isEn ? "Select Amount" : "ជ្រើសរើសចំនួនទឹកប្រាក់"}</div>
+
+        <div class="promo-banner ${selectedPromo === "first_100" ? "active" : ""}" onclick="selectWalletPromo('first_100')">
+          <div class="promo-badge-box" style="background:rgba(251,191,36,0.16);color:#fbbf24;">🎁</div>
+          <div>
+            <div class="promo-title">${isEn ? "First Top-up +100% Bonus" : "បញ្ចូលលុយលើកដំបូង ថែម 100%"}</div>
+            <div class="promo-sub">${isEn ? "One time • Up to $5 bonus" : "ម្ដងគត់ • ថែមរហូតដល់ $5"}</div>
+          </div>
+        </div>
+
+        <div class="promo-banner ${selectedPromo === "streak_x2" ? "active" : ""}" onclick="selectWalletPromo('streak_x2')">
+          <div class="promo-badge-box" style="background:rgba(236,72,153,0.18);color:#f472b6;">x2</div>
+          <div>
+            <div class="promo-title">${isEn ? "Top up 5 times, get x2 on 5th" : "ដាក់ប្រាក់គ្រប់ 5 ដង ដងទី 5 ទទួល x2"}</div>
+            <div class="promo-sub">${isEn ? "Up to $5 bonus" : "ដាក់ 5 ដងទៀត ដើម្បីទទួល x2 • ថែមរហូតដល់ $5"}</div>
+          </div>
+        </div>
+
+        <div class="packs-grid">
+          ${WALLET_PACKS.map(p => `
+            <button class="pack-card ${p.id === selectedPackId ? "selected" : ""}" onclick="selectWalletPack('${p.id}')">
+              ${p.tag ? `<span class="pack-tag">${escapeHtml(p.tag)}</span>` : ""}
+              <div class="pack-price">${escapeHtml(p.price)}</div>
+              <div class="pack-get">${escapeHtml(p.get)}</div>
+              <span class="pack-bonus">${escapeHtml(p.bonus)}</span>
+              <div class="pack-first">${escapeHtml(p.first)}</div>
+            </button>
+          `).join("")}
+        </div>
+
+        <div class="wallet-section-title">${isEn ? "Payment Method" : "វិធីបង់ប្រាក់"}</div>
+        <div class="khqr-method">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div class="khqr-logo">KHQR</div>
+            <div>
+              <div style="font-weight:700;font-size:14px;">ABA PayWay (KHQR)</div>
+              <div style="font-size:11px;color:var(--muted);">ABA, ACLEDA, Wing, Bakong និងធនាគារទាំងអស់</div>
+            </div>
+          </div>
+          <div class="radio-dot"></div>
+        </div>
+
+        <button class="btn-pay-big" onclick="startPayWayCheckout('${pack.id}')">
+          ⊞ ${isEn ? "Pay" : "បង់"} ${escapeHtml(pack.amount)}
+        </button>
+
+        <div class="wallet-section-title">${isEn ? "Transaction History" : "ប្រវត្តិប្រតិបត្តិការ"}</div>
+        ${renderLedgerHTML()}
+      `;
+    }
+
+    function renderProfileView() {
+      const isEn = state.lang === "en";
+      const fullName = user
+        ? `${user.first_name || ""} ${user.last_name || ""}`.trim() || "User"
+        : "Sok Mean";
+      const handle = user?.username ? `@${user.username}` : "@SokmeanOfficial";
+      const idText = user?.id ? String(user.id) : "7649619488";
+      const initials = fullName.split(/\s+/).map(p => p[0]).join("").slice(0, 2).toUpperCase() || "AI";
+      const photoUrl = isSafeMediaUrl(user?.photo_url) ? user.photo_url : "";
+      const { purchasedDramas, purchasedEpisodes } = getPurchasedStats();
+      const dayNum = Math.max(1, Math.min(7, (Number(state.streak) || 0) + (isClaimedToday() ? 0 : 1)));
+      const nextReward = formatMoneyFromCents(rewardCents[(dayNum - 1) % 7]);
+      const vipActive = Boolean(state.vipActive && Number(state.vipExpiresAt || 0) > Date.now());
+
+      document.getElementById("walletPanel").style.display = "none";
+      document.getElementById("profileContainer").innerHTML = `
+        <div class="profile-hero">
+          <div class="avatar-ring">
+            <div class="avatar-inner">
+              ${photoUrl ? `<img src="${escapeHtml(photoUrl)}" alt="Avatar" />` : escapeHtml(initials)}
+            </div>
+          </div>
+          <h2 class="profile-name">${escapeHtml(fullName)}</h2>
+          <div class="profile-handle">${escapeHtml(handle)}</div>
+          <div class="profile-id-row" onclick="copyUserId()">
+            <span>ID ${escapeHtml(idText)}</span>
+            <span>📋</span>
+          </div>
+        </div>
+
+        <div class="vip-banner">
+          <div>
+            <span class="vip-badge-mini">${vipActive ? "VIP ACTIVE" : (isEn ? "Standard Account" : "គណនីធម្មតា")}</span>
+            <div style="font-size: 14px; font-weight: 700;">
+              ${vipActive
+                ? (isEn ? `VIP until ${new Date(state.vipExpiresAt).toLocaleDateString()}` : `VIP ដល់ ${new Date(state.vipExpiresAt).toLocaleDateString()}`)
+                : (isEn ? "Upgrade to VIP to watch all dramas" : "ក្លាយជា VIP ដើម្បីមើលគ្រប់រឿង")}
+            </div>
+          </div>
+          <button class="btn-vip-buy" onclick="openVipPlansModal()">${isEn ? "Buy VIP" : "ទិញ VIP"}</button>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-num">${purchasedDramas}</div>
+            <div class="stat-label">${isEn ? "Purchased Dramas" : "រឿងដែលបានទិញ"}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num">${purchasedEpisodes}</div>
+            <div class="stat-label">${isEn ? "Purchased Episodes" : "ភាគដែលបានទិញ"}</div>
+          </div>
+        </div>
+
+        <div class="menu-card">
+          <button class="menu-row" onclick="toggleLanguage()">
+            <div class="menu-left">
+              <span class="menu-icon">🌐</span>
+              <div><div class="menu-title">${isEn ? "Language" : "ភាសា"}</div></div>
+            </div>
+            <div class="lang-switch">
+              <span class="lang-opt ${!isEn ? "active" : ""}">ខ្មែរ</span>
+              <span class="lang-opt ${isEn ? "active" : ""}">EN</span>
+            </div>
+          </button>
+
+          <button class="menu-row" onclick="openCheckin()">
+            <div class="menu-left">
+              <span class="menu-icon">🔥</span>
+              <div>
+                <div class="menu-title">${isEn ? "Daily Check-in" : "ចុះវត្តមានប្រចាំថ្ងៃ"}</div>
+                <div class="menu-sub">${isEn ? `Day ${dayNum}/7 • Reward ${nextReward}` : `ថ្ងៃទី ${dayNum}/7 • ទទួល ${nextReward}`}</div>
+              </div>
+            </div>
+            <span style="color: var(--muted);">›</span>
+          </button>
+
+          <button class="menu-row" onclick="inviteFriends()">
+            <div class="menu-left">
+              <span class="menu-icon">🎁</span>
+              <div>
+                <div class="menu-title">${isEn ? "Invite Friends" : "អញ្ជើញមិត្តភក្តិ"}</div>
+                <div class="menu-sub">${isEn ? "Earn 20% from friends' top-ups" : "ទទួលបាន 20% ពីរាល់ការបញ្ចូលលុយរបស់មិត្ត"}</div>
+              </div>
+            </div>
+            <span style="color: var(--muted);">›</span>
+          </button>
+
+          <button class="menu-row" onclick="openTelegramChannel()">
+            <div class="menu-left">
+              <span class="menu-icon">✈️</span>
+              <div>
+                <div class="menu-title">${isEn ? "Join Telegram Channel" : "ចូលរួមឆានែល Telegram"}</div>
+                <div class="menu-sub">${isEn ? "Follow new releases & broadcasts" : "តាមដានរឿងថ្មីៗ និងការផ្សព្វផ្សាយ"}</div>
+              </div>
+            </div>
+            <span style="color: var(--muted);">›</span>
+          </button>
+        </div>
+
+        <div class="panel">
+          <div style="font-size: 13px; font-weight: 700;">${isEn ? "Wallet History" : "ប្រវត្តិកាបូបលុយ"}</div>
+          ${renderLedgerHTML()}
+        </div>
+      `;
+    }
+
+    function switchTab(tab) {
+      haptic();
+      ["home", "library", "wallet", "profile"].forEach(t => {
+        document.getElementById(`nav-${t}`)?.classList.toggle("active", t === tab);
+      });
+
+      document.getElementById("tab-home").style.display = tab === "home" ? "block" : "none";
+      document.getElementById("tab-library").style.display = tab === "library" ? "block" : "none";
+      document.getElementById("tab-info").style.display = (tab === "wallet" || tab === "profile") ? "block" : "none";
+
+      if (tab === "library") renderLibrary();
+      if (tab === "wallet") { syncWalletSummary(); renderWalletView(); }
+      if (tab === "profile") { syncWalletSummary(); renderProfileView(); }
+    }
+
+    // Load real dramas from backend
+    async function loadDramas() {
+      isLoadingDramas = true;
+      renderDramas();
+      try {
+        const res = await fetch("/api/dramas");
+        const data = await res.json();
+        if (data.ok && Array.isArray(data.dramas)) {
+          dramas = data.dramas;
+          refreshHeaderLogo(dramas[0]?.updatedAt || Date.now());
+        }
+      } catch (err) {
+        console.error("Failed to load dramas:", err);
+      } finally {
+        isLoadingDramas = false;
+      }
+      renderHero();
+      renderContinueWatching();
+      renderDramas();
+      renderLibrary();
+      openFromStartParam();
+    }
+
+    saveState();
+    syncCheckinFromServer();
+    syncWalletSummary();
+    loadDramas();
+  </script>
+</body>
+</html>
